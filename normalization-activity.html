@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sir Eijay's Normalization Activity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17414B;--deep:#1F6B78;--teal:#2A9D9B;--sun:#F2A154;--coral:#EE7B63;--paper:#FFFDF7;--muted:#5F8790;--line:#CFE3E1}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent;color:var(--ink);font-family:'Nunito',system-ui,sans-serif;background:#BFE5EE}
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+#scene svg{width:100%;height:100%;display:block;transform:translateX(calc(var(--pan,0)*-16px)) scale(1.04);transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+.top{position:relative;z-index:2;display:flex;justify-content:flex-end;padding:18px 32px 0}
+.brand{background:rgba(255,253,247,.88);border-radius:999px;padding:7px 18px;font-size:15px;font-weight:800;color:var(--deep);box-shadow:0 6px 18px rgba(23,65,75,.15)}
+.stage{position:relative;z-index:1;flex:1;min-height:0}
+.slide{position:absolute;inset:0;padding:10px 32px;overflow-y:auto;display:flex;opacity:0;visibility:hidden;transform:translateX(34px) scale(.985);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
+.slide.before{transform:translateX(-34px) scale(.985)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.wrapc{margin:auto;width:100%;max-width:1060px;padding:26px 32px 28px;background:rgba(255,253,247,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.95);border-radius:28px;box-shadow:0 22px 56px rgba(23,65,75,.25)}
+.wrapc>*{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.active .wrapc>*{opacity:1;transform:none;transition-delay:calc(var(--k)*.13s + .2s)}
+.chip{display:inline-block;background:var(--deep);color:#F2FBFA;font-weight:800;font-size:14px;padding:5px 16px;border-radius:999px;margin-bottom:14px}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(26px,3.5vw,46px);line-height:1.12;color:var(--ink);margin-bottom:12px}
+h1 em{font-style:italic;color:var(--deep);background:linear-gradient(transparent 60%,rgba(242,161,84,.5) 60%) no-repeat;background-size:0% 100%;transition:background-size .9s ease .7s}
+.active h1 em{background-size:100% 100%}
+.lead{font-size:clamp(16px,1.5vw,20px);line-height:1.55;font-weight:600;color:var(--deep);max-width:760px;margin-bottom:18px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;box-shadow:0 12px 28px rgba(23,65,75,.1);overflow:hidden}
+.tbl{display:flex;flex-direction:column;width:100%;font-size:clamp(16px,1.7vw,23px)}
+.tr{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;align-items:center;border-bottom:1px solid var(--line)}
+.tr:last-child{border-bottom:0}
+.tr.th{background:#E3F2F1;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.72em;font-weight:700;color:var(--deep)}
+.td{padding:15px 20px;font-weight:700;transition:background .25s ease,box-shadow .25s ease}
+.th .td{padding:12px 20px}
+.tr:not(.th) .td{cursor:pointer}
+@media (hover:hover){.tr:not(.th):hover{background:rgba(42,157,155,.08)}}
+.td.mk{background:rgba(242,161,84,.38);box-shadow:inset 0 0 0 2px var(--sun);animation:pop .35s ease}
+@keyframes pop{50%{transform:scale(1.05)}}
+.tip{margin-top:14px;font-weight:700;font-size:15px;color:var(--muted)}
+.prompt{display:inline-block;margin-top:16px;background:rgba(242,161,84,.22);border:2px dashed var(--sun);border-radius:14px;padding:10px 18px;font-weight:800;font-size:16px;color:var(--ink)}
+.nav{position:relative;z-index:2;display:flex;justify-content:center;padding:8px 20px 22px}
+.mid{display:flex;align-items:center;gap:22px;background:rgba(255,253,247,.9);border-radius:999px;padding:9px 20px;box-shadow:0 10px 26px rgba(23,65,75,.22)}
+.arrow{width:50px;height:50px;border-radius:50%;border:2px solid var(--deep);background:var(--deep);color:#F2FBFA;font:500 28px/1 'Fraunces',Georgia,serif;cursor:pointer;padding:0 0 4px;transition:background .25s,transform .2s,opacity .3s}
+.arrow:disabled{opacity:.28;cursor:default}
+@media (hover:hover){.arrow:hover:not(:disabled){background:var(--teal);border-color:var(--teal);transform:scale(1.08)}}
+button{touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.dots{display:flex;gap:10px}
+.dots button{width:12px;height:12px;border-radius:50%;border:2px solid var(--deep);background:transparent;padding:0;cursor:pointer;transition:background .3s,transform .3s}
+.dots button.on{background:var(--deep);transform:scale(1.3)}
+@keyframes drift{from{transform:translateX(-340px)}to{transform:translateX(1900px)}}
+@keyframes fly{from{transform:translateX(-160px)}to{transform:translateX(1800px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(5px) rotate(2.5deg)}}
+@keyframes wv{to{transform:translateX(calc(var(--p)*-1px))}}
+@keyframes foam{to{stroke-dashoffset:-96}}
+@keyframes crab{from{transform:translateX(0)}to{transform:translateX(340px)}}
+@keyframes sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+@keyframes flap{to{transform:scaleY(.5)}}
+@keyframes twinkle{50%{opacity:.25}}
+.cd{animation:drift linear infinite}
+.fl{animation:fly linear infinite}
+.flap{transform-box:fill-box;transform-origin:center;animation:flap .9s ease-in-out infinite alternate}
+.rays{animation:spin 70s linear infinite}
+.bob{animation:bob 4s ease-in-out infinite alternate}
+.wv{animation:wv linear infinite}
+.foam{stroke-dasharray:30 18;animation:foam 6s linear infinite}
+.crab{animation:crab 11s ease-in-out infinite alternate}
+.crown{animation:sway 5s ease-in-out infinite alternate}
+.tw{animation:twinkle 2.6s ease-in-out infinite}
+@media (max-width:900px){
+.top{padding:12px 14px 0}.brand{font-size:13px;padding:6px 14px}
+.slide{padding:8px 12px}
+.wrapc{padding:18px 16px 20px;border-radius:22px}
+.td{padding:12px 8px}.th .td{padding:10px 8px}
+.mid{gap:14px;padding:8px 14px}
+.nav{padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
+.arrow{width:46px;height:46px;font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<div class="top"><span class="brand">Sir Eijay's Normalization Activity</span></div>
+<div class="stage" id="stage">
+
+<section class="slide">
+ <div class="wrapc">
+  <p class="chip">The activity</p>
+  <h1>The Voice Recording Log</h1>
+  <p class="lead">A recording studio keeps track of its sessions on one sheet. Study it closely. Something on this sheet is being written down more than once.</p>
+  <div class="card" data-t="messy"></div>
+  <p class="tip">Tip: click any cell to mark it. Click again to unmark.</p>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="wrapc">
+  <p class="chip">Question 1 of 3</p>
+  <h1>Which columns are about the <em>recording session</em>?</h1>
+  <div class="card" data-t="messy"></div>
+  <p class="prompt">Write your answer on your paper.</p>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="wrapc">
+  <p class="chip">Question 2 of 3</p>
+  <h1>Which column is about the <em>actor</em>?</h1>
+  <div class="card" data-t="messy"></div>
+  <p class="prompt">Write your answer on your paper.</p>
+ </div>
+</section>
+
+<section class="slide">
+ <div class="wrapc">
+  <p class="chip">Question 3 of 3</p>
+  <h1>Draw the sheet as <em>two tables</em> so nothing is repeated.</h1>
+  <div class="card" data-t="messy"></div>
+  <p class="prompt">Draw your two tables on your paper.</p>
+ </div>
+</section>
+
+</div>
+<div class="nav">
+  <div class="mid">
+    <button class="arrow" id="prev" aria-label="Previous page">&lsaquo;</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" aria-label="Next page">&rsaquo;</button>
+  </div>
+</div>
+<script>
+/* ---------- hand-drawn beach scene ---------- */
+function rng(s){return()=>((s=(s*16807)%2147483647)-1)/2147483646}
+function waveD(y,amp,p){
+ const n=Math.ceil(3600/(p/2));let d='M0 '+y+' q'+p/4+' '+(-amp)+' '+p/2+' 0';
+ for(let i=1;i<n;i++)d+=' t'+p/2+' 0';
+ return d+' V900 H0 Z';
+}
+function palm(x,y,f,k){
+ const lv=[-170,-135,-100,-60,-25,10,40,150].map(a=>'<path d="M0 0C30-55 120-85 200-35C135-52 70-22 0 0Z" transform="rotate('+a+')"/>').join('');
+ const T='d="M0 0C-16-100 6-200 54-285" fill="none" stroke-linecap="round"';
+ return '<g transform="translate('+x+' '+y+') scale('+f+' 1)"><path '+T+' stroke="#7A4D2B" stroke-width="30"/><path '+T+' stroke="#C08B5C" stroke-width="20"/><path '+T+' stroke="#7A4D2B" stroke-width="22" stroke-dasharray="3 22"/>'
+  +'<g transform="translate(54 -285)"><g class="crown" style="animation-delay:-'+k+'s"><g fill="#55B06A" stroke="#1F5F3A" stroke-width="4" stroke-linejoin="round">'+lv+'</g><circle cx="-10" cy="14" r="11" fill="#7A4D2B"/><circle cx="12" cy="18" r="11" fill="#7A4D2B"/></g></g></g>';
+}
+function cloud(y,s,dur,delay){
+ return '<g transform="translate(0 '+y+')"><g class="cd" style="animation-duration:'+dur+'s;animation-delay:-'+delay+'s"><g transform="scale('+s+')"><use href="#cl" fill="#6FA3B6" stroke="#6FA3B6" stroke-width="9"/><use href="#cl" fill="#fff"/></g></g></g>';
+}
+function gull(y,dur,delay){
+ return '<g transform="translate(0 '+y+')"><g class="fl" style="animation-duration:'+dur+'s;animation-delay:-'+delay+'s"><path class="flap" d="M-20 0Q-10-14 0 0Q10-14 20 0" fill="none" stroke="#2E5560" stroke-width="3.5" stroke-linecap="round"/></g></g>';
+}
+(function(){
+ const r=rng(11),dots=[];
+ for(let i=0;i<90;i++){dots.push('<circle cx="'+Math.round(r()*1600)+'" cy="'+Math.round(730+r()*170)+'" r="'+(1+r()*1.6).toFixed(1)+'" fill="#D6B173"/>')}
+ const W=(y,a,p,dur,rev,fill)=>'<path class="wv" style="--p:'+p+';animation-duration:'+dur+'s;'+(rev?'animation-direction:reverse;':'')+'" d="'+waveD(y,a,p)+'" fill="'+fill+'" stroke="rgba(255,255,255,.7)" stroke-width="3"/>';
+ const S='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"><defs>'
+  +'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3E8"/><stop offset=".65" stop-color="#DDF2F0"/><stop offset="1" stop-color="#FFF0D2"/></linearGradient>'
+  +'<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC6CF"/><stop offset="1" stop-color="#3C9FB4"/></linearGradient>'
+  +'<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .55 0"/></filter>'
+  +'<g id="cl"><circle cx="40" cy="44" r="26"/><circle cx="88" cy="30" r="34"/><circle cx="140" cy="42" r="28"/><circle cx="180" cy="54" r="20"/><rect x="14" y="48" width="188" height="26" rx="13"/></g></defs>'
+  +'<rect width="1600" height="900" fill="url(#sky)"/>'
+  +'<g transform="translate(990 150)"><g class="rays" stroke="#F2A154" stroke-width="7" stroke-linecap="round">'+[...Array(14).keys()].map(i=>'<line x1="84" y1="0" x2="'+(i%2?104:116)+'" y2="0" transform="rotate('+i*360/14+')"/>').join('')+'</g><circle r="64" fill="#FFD66B" stroke="#E8923A" stroke-width="5"/><path d="M-22 10Q0 28 22 10" fill="none" stroke="#E8923A" stroke-width="4" stroke-linecap="round"/><circle cx="-20" cy="-8" r="4" fill="#E8923A"/><circle cx="20" cy="-8" r="4" fill="#E8923A"/></g>'
+  +cloud(70,1.1,95,10)+cloud(210,.8,120,60)+cloud(130,.65,150,100)
+  +'<rect y="470" width="1600" height="430" fill="url(#sea)"/><path d="M0 470H1600" stroke="#2F7F94" stroke-width="4"/>'
+  +'<g transform="translate(720 474)"><g class="bob"><path d="M-4-6V-76L-44-6Z" fill="#fff" stroke="#24505C" stroke-width="4" stroke-linejoin="round"/><path d="M6-6V-58L38-6Z" fill="#FFE3A3" stroke="#24505C" stroke-width="4" stroke-linejoin="round"/><path d="M-50-2H48L34 16H-36Z" fill="#EE7B63" stroke="#24505C" stroke-width="4" stroke-linejoin="round"/><path d="M1-6V-80" stroke="#24505C" stroke-width="4" stroke-linecap="round"/></g></g>'
+  +W(540,14,360,16,0,'rgba(255,255,255,.16)')+W(598,18,480,21,1,'rgba(255,255,255,.14)')+W(662,22,620,26,0,'rgba(255,255,255,.16)')
+  +'<path d="M0 712C220 676 430 730 710 708S1180 672 1600 716V900H0Z" fill="#F8E3B5" stroke="#B98B4D" stroke-width="4" stroke-linejoin="round"/>'
+  +'<path class="foam" d="M0 700C220 664 430 718 710 696S1180 660 1600 704" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>'
+  +dots.join('')
+  +palm(210,810,1,0)+palm(1410,820,-1,2.5)
+  +'<g transform="translate(1180 840)"><path d="M0 0L-14-150" stroke="#8A5A33" stroke-width="7" stroke-linecap="round"/><path d="M-100-142Q-14-250 74-142Z" fill="#EE7B63" stroke="#8E3B2E" stroke-width="5" stroke-linejoin="round"/><path d="M-72-148Q-62-214-14-228Q-30-190-26-146ZM30-146Q30-196-14-228Q22-210 46-146Z" fill="#FFF6E8" stroke="#8E3B2E" stroke-width="3.5" stroke-linejoin="round"/></g>'
+  +'<g transform="translate(560 800)"><g class="crab"><path d="M-14 8l-16 8M-8 11l-12 12M14 8l16 8M8 11l12 12" fill="none" stroke="#8E3B2E" stroke-width="3.5" stroke-linecap="round"/><circle cx="-30" cy="-6" r="9" fill="#EE7B63" stroke="#8E3B2E" stroke-width="3.5"/><circle cx="30" cy="-6" r="9" fill="#EE7B63" stroke="#8E3B2E" stroke-width="3.5"/><ellipse rx="24" ry="15" fill="#EE7B63" stroke="#8E3B2E" stroke-width="3.5"/><path d="M-8-14V-24M8-14V-24" stroke="#8E3B2E" stroke-width="3" stroke-linecap="round"/><circle cx="-8" cy="-26" r="4" fill="#fff" stroke="#8E3B2E" stroke-width="2.5"/><circle cx="8" cy="-26" r="4" fill="#fff" stroke="#8E3B2E" stroke-width="2.5"/></g></g>'
+  +'<path transform="translate(380 830)" d="M0-24L7-8L25-8L11 3L16 22L0 11L-16 22L-11 3L-25-8L-7-8Z" fill="#F2A154" stroke="#B5642A" stroke-width="3.5" stroke-linejoin="round"/>'
+  +'<g class="tw" fill="#fff" stroke="#fff"><path d="M300 560l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" stroke-width="1"/><path d="M1060 600l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" stroke-width="1"/></g>'
+  +gull(110,46,4)+gull(170,62,30)+gull(60,54,18)
+  +'<rect width="1600" height="900" filter="url(#grain)" opacity=".1"/></svg>';
+ document.getElementById('scene').innerHTML=S;
+})();
+/* ---------- table ---------- */
+const COLS=["session","actor","actor_phone","room"];
+const ROWS=[["1","Rico","0917-111","Room A"],["2","Rico","0917-111","Room B"],["3","Lea","0918-222","Room A"]];
+function messy(){
+ return '<div class="tbl"><div class="tr th">'+COLS.map(c=>'<div class="td">'+c+'</div>').join('')+'</div>'
+  +ROWS.map(r=>'<div class="tr">'+r.map(v=>'<div class="td">'+v+'</div>').join('')+'</div>').join('')+'</div>';
+}
+document.querySelectorAll('[data-t="messy"]').forEach(e=>{e.innerHTML=messy()});
+/* ---------- pages ---------- */
+const stage=document.getElementById('stage'),dotsEl=document.getElementById('dots'),scene=document.getElementById('scene');
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+const slides=[...stage.querySelectorAll('.slide')],dots=[],tm=[];
+slides.forEach((s,i)=>{
+ [...s.querySelector('.wrapc').children].forEach((c,k)=>c.style.setProperty('--k',k));
+ const d=document.createElement('button');d.setAttribute('aria-label','Go to page '+(i+1));d.onclick=()=>go(i);dotsEl.appendChild(d);dots.push(d);
+});
+stage.addEventListener('click',e=>{
+ const t=e.target.closest('.td');
+ if(t&&!t.parentElement.classList.contains('th'))t.classList.toggle('mk');
+});
+let cur=0;
+function go(n){
+ const old=cur;cur=Math.max(0,Math.min(slides.length-1,n));
+ if(old!==cur){const o=slides[old];clearTimeout(tm[old]);tm[old]=setTimeout(()=>{o.querySelectorAll('.mk').forEach(c=>c.classList.remove('mk'));o.scrollTop=0},800)}
+ clearTimeout(tm[cur]);
+ slides.forEach((s,j)=>{s.classList.toggle('active',j==cur);s.classList.toggle('before',j<cur)});
+ dots.forEach((d,j)=>d.classList.toggle('on',j==cur));
+ prev.disabled=cur==0;next.disabled=cur==slides.length-1;
+ scene.style.setProperty('--pan',cur);
+}
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowRight'||e.key=='PageDown'){go(cur+1)}
+ if(e.key=='ArrowLeft'||e.key=='PageUp'){go(cur-1)}
+});
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/normalization-activity.html"
+    }
+  ]
+}
